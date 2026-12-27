@@ -1,0 +1,8 @@
+#pragma once
+
+#define XINPUT_DESC_TYPE 0x21
+#define XINPUT_EP_BUFSIZE 0x20
+#define XINPUT_CLASS 0xFF
+#define XINPUT_SUB_CLASS 0x5D
+#define XINPUT_UNKNOW_DESC_SIZE 16
+#define XINPUT_REPORT_SIZE 20
