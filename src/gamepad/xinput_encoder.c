@@ -1,6 +1,6 @@
-#include "xinput_encoder.h"
 #include <string.h>
-#include <xinput_constants.h>
+#include "xinput_encoder.h"
+#include "xinput_constants.h"
 
 #define REPORT_TYPE 0x00
 #define NM_OF_RESERVED_BYTES 6

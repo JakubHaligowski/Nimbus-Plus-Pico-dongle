@@ -33,20 +33,13 @@
  * Please inquire about commercial licensing options at 
  * contact@bluekitchen-gmbh.com
  *
+ * Modifications Copyright (C) 2026 Jakub Haligowski
+ * Adapted from BTstack's hid_host_demo.c for the Nimbus+ dongle.
  */
 
-#define BTSTACK_FILE__ "hid_host_demo.c"
 
-/*
- * hid_host_demo.c
- */
-
-/* EXAMPLE_START(hid_host_demo): HID Host Classic
- *
- * @text This example implements a HID Host. For now, it connects to a fixed device.
- * It will connect in Report protocol mode if this mode is supported by the HID Device,
- * otherwise it will fall back to BOOT protocol mode. 
- */
+#include "bt_hid_host.h"
+#define BTSTACK_FILE__ "bt_hid_host.c"
 
 #include <inttypes.h>
 #include <stdio.h>
@@ -54,9 +47,9 @@
 #include "btstack_config.h"
 #include "btstack.h"
 
-#include "nimbus_decoder.h"
-#include "gamepad_state.h"
-#include "xinput_encoder.h"
+#include "gamepad/nimbus_decoder.h"
+#include "gamepad/gamepad_state.h"
+#include "gamepad/xinput_encoder.h"
 #include "report_mailbox.h"
 
 #define MAX_ATTRIBUTE_VALUE_SIZE 300
@@ -177,7 +170,6 @@ static void packet_handler (uint8_t packet_type, uint16_t channel, uint8_t *pack
             event = hci_event_packet_get_type(packet);
             
             switch (event) {            
-#ifndef HAVE_BTSTACK_STDIN
                 /* @text When BTSTACK_EVENT_STATE with state HCI_STATE_WORKING
                  * is received and the example is started in client mode, the remote SDP HID query is started.
                  */
@@ -189,7 +181,6 @@ static void packet_handler (uint8_t packet_type, uint16_t channel, uint8_t *pack
                         }
                     }
                     break;
-#endif
                 /* LISTING_PAUSE */
                 case HCI_EVENT_PIN_CODE_REQUEST:
                     // inform about legacy pairing with pin code - should only happen before Core v2.1
@@ -310,43 +301,6 @@ static void packet_handler (uint8_t packet_type, uint16_t channel, uint8_t *pack
 }
 /* LISTING_END */
 
-#ifdef HAVE_BTSTACK_STDIN
-static void show_usage(void){
-    bd_addr_t      iut_address;
-    gap_local_bd_addr(iut_address);
-    printf("\n--- Bluetooth HID Host Console %s ---\n", bd_addr_to_str(iut_address));
-    printf("c      - Connect to %s in report mode, with fallback to boot mode.\n", remote_addr_string);
-    printf("C      - Disconnect\n");
-    
-    printf("\n");
-    printf("Ctrl-c - exit\n");
-    printf("---\n");
-}
-
-static void stdin_process(char cmd){
-    uint8_t status = ERROR_CODE_SUCCESS;
-    switch (cmd){
-        case 'c':
-            printf("Connect to %s in report mode, with fallback to boot mode.\n", remote_addr_string);
-            status = hid_host_connect(remote_addr, hid_host_report_mode, &hid_host_cid);
-            break;
-        case 'C':
-            printf("Disconnect...\n");
-            hid_host_disconnect(hid_host_cid);
-            break;
-        case '\n':
-        case '\r':
-            break;
-        default:
-            show_usage();
-            break;
-    }
-    if (status != ERROR_CODE_SUCCESS){
-        printf("HID host cmd \'%c\' failed, status 0x%02x\n", cmd, status);
-    }
-}
-#endif
-
 int btstack_main(int argc, const char * argv[]);
 int btstack_main(int argc, const char * argv[]){
 
@@ -357,10 +311,6 @@ int btstack_main(int argc, const char * argv[]){
 
     // parse human readable Bluetooth address
     sscanf_bd_addr(remote_addr_string, remote_addr);
-
-#ifdef HAVE_BTSTACK_STDIN
-    btstack_stdin_setup(stdin_process);
-#endif
 
     // Turn on the device 
     hci_power_control(HCI_POWER_ON);

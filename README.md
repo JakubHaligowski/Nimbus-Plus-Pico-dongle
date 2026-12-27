@@ -3,7 +3,7 @@
 This is firmware for the Raspberry Pi Pico 2 W that lets it act as a USB dongle for the
 SteelSeries Nimbus+ gamepad. The Pico connects to a PC and presents itself as an Xbox 360
 wired controller. The Pico's Bluetooth module talks to the Nimbus+, and inputs from the
-controller are translated on the fly into XInput reports.
+controller are translated on the fly into Xbox controller inputs.
 
 ## Building
 
@@ -46,6 +46,7 @@ spaghetti code. Here is the roadmap.
 - [x] XInput over USB (works on Windows and Linux)
 - [ ] Refactor the project for better readability
 - [ ] Fix axis scaling (currently the max is 99.2% in the positive direction)
+- [ ] Latency testing and optimization
 - [ ] Add host tests for the decoder and the mailbox
 - [ ] Answer xpad's "magic message" (removes the -32 warning on Linux)
 - [ ] Remove the hardcoded MAC address and remember the last connected controller

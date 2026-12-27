@@ -4,7 +4,7 @@
 #include "device/usbd.h"
 #include "common/tusb_verify.h"
 #include "device/usbd_pvt.h"
-#include "xinput_constants.h"
+#include "gamepad/xinput_constants.h"
 
 
 struct Endpoints

@@ -8,17 +8,18 @@ set(CMAKE_C_STANDARD 11)
 pico_sdk_init()
 
 add_executable(nimbus_plus
-    main.c
-    bt_hid_host.c
-    nimbus_decoder.c
-    xinput_encoder.c
-    usb_descriptors.c
-    xinput_driver.c
-    report_mailbox.c
+    src/main.c
+    src/bt_host/bt_hid_host.c
+    src/gamepad/nimbus_decoder.c
+    src/gamepad/xinput_encoder.c
+    src/usb_device/usb_descriptors.c
+    src/usb_device/xinput_driver.c
+    src/report_mailbox.c
 )
 
 target_include_directories(nimbus_plus PRIVATE
-    ${CMAKE_CURRENT_LIST_DIR}           # so BTstack finds btstack_config.h
+    ${CMAKE_CURRENT_LIST_DIR}/config    # so BTstack finds btstack_config.h
+    ${CMAKE_CURRENT_LIST_DIR}/src           
 )
 
 
