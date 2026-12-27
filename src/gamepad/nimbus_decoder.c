@@ -1,5 +1,20 @@
 #include "nimbus_decoder.h"
 
+static int16_t scale_to_gamepad_state_range(int8_t n)
+{
+    const int32_t max_int16_val = INT16_MAX;
+    const int32_t max_int8_val = INT8_MAX;
+
+    //Nimbus+ descriptor promises [-127 , 127] range
+    //for the analog, min INT8 breaks the conversion
+    //so we clamp for safety
+    if(n==INT8_MIN)
+        n=-INT8_MAX;
+
+    return (int16_t)(((int32_t)n) * max_int16_val / max_int8_val);
+}
+
+
 int decode_nimbus_report(const uint8_t *report, size_t length, struct GamepadState *state)
 {
     if(!length || !state)
@@ -8,12 +23,10 @@ int decode_nimbus_report(const uint8_t *report, size_t length, struct GamepadSta
     if (length != 8)
         return -2;
 
-    // mutiply by 256 does not fill the full range in case of
-    // positive value to be fixed
-    state->left_analog.x = (int16_t)(int8_t)report[0] * 256;
-    state->left_analog.y = (int16_t)(int8_t)report[1] * 256;
-    state->right_analog.x = (int16_t)(int8_t)report[2] * 256;
-    state->right_analog.y = (int16_t)(int8_t)report[3] * 256;
+    state->left_analog.x = scale_to_gamepad_state_range(report[0]);
+    state->left_analog.y = scale_to_gamepad_state_range(report[1]);
+    state->right_analog.x = scale_to_gamepad_state_range(report[2]);
+    state->right_analog.y = scale_to_gamepad_state_range(report[3]);
 
     state->left_trigger = report[4];
     state->right_trigger = report[5];
@@ -26,7 +39,7 @@ int decode_nimbus_report(const uint8_t *report, size_t length, struct GamepadSta
     state->buttons.dpad_down = report[6] & 1 << 2;
     state->buttons.dpad_right = report[6] & 1 << 1;
     state->buttons.dpad_up = report[6] & 1;
-    // bit 7 is reserved
+    // bit 7 is not used
     state->buttons.start = report[7] & 1 << 6;
     state->buttons.select = report[7] & 1 << 5;
     state->buttons.home = report[7] & 1 << 4;

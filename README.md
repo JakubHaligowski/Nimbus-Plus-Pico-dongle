@@ -45,14 +45,14 @@ spaghetti code. Here is the roadmap.
 - [x] Bluetooth connection to the Nimbus+
 - [x] XInput over USB (works on Windows and Linux)
 - [ ] Refactor the project for better readability
-- [ ] Fix axis scaling (currently the max is 99.2% in the positive direction)
+- [x] Fix axis scaling (currently the max is 99.2% in the positive direction)
 - [ ] Latency testing and optimization
 - [ ] Add host tests for the decoder and the mailbox
 - [ ] Answer xpad's "magic message" (removes the -32 warning on Linux)
 - [ ] Remove the hardcoded MAC address and remember the last connected controller
 - [ ] Use the Pico's LED to show state (searching for controller, paired, etc.)
 - [ ] Add a DirectInput mode with the ability to switch between modes on the fly
-- [ ] Forward the player number to display on the Nimbus+ (if possible)
+- [ ] Forward the player number to display on the Nimbus+
 
 ## License
 
