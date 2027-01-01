@@ -10,6 +10,7 @@ pico_sdk_init()
 add_executable(nimbus_plus
     src/main.c
     src/bt_host/bt_hid_host.c
+    src/bt_host/led_blinker.c
     src/gamepad/nimbus_decoder.c
     src/gamepad/xinput_encoder.c
     src/usb_device/usb_descriptors.c

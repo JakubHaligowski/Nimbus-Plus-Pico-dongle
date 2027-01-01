@@ -51,6 +51,7 @@
 #include "gamepad/gamepad_state.h"
 #include "gamepad/xinput_encoder.h"
 #include "report_mailbox.h"
+#include "led_blinker.h"
 
 #define MAX_ATTRIBUTE_VALUE_SIZE 300
 
@@ -118,9 +119,7 @@ static void hid_host_setup(void){
 /*
  * @section HID Report Handler
  * 
- * @text Use BTstack's compact HID Parser to process incoming HID Report in Report protocol mode. 
- * Iterate over all fields and process fields with usage page = 0x07 / Keyboard
- * Check if SHIFT is down and process first character (don't handle multiple key presses)
+ * @text Use BTstack's compact HID Parser to process incoming HID Report in Report protocol mode.
  * 
  */
 
@@ -138,7 +137,7 @@ static void hid_host_handle_interrupt_report(const uint8_t * report, uint16_t re
     
     if(decode_nimbus_report(report, report_len, &state) < 0)
     {
-        printf("Could not decoded Nimbus+ report expected size 20 got %d", report_len);
+        printf("Could not decode Nimbus+ report expected size 8 got %d", report_len);
         return;
     }
     
@@ -229,6 +228,7 @@ static void packet_handler (uint8_t packet_type, uint16_t channel, uint8_t *pack
                             app_state = APP_CONNECTED;
                             hid_host_descriptor_available = false;
                             hid_host_cid = hid_subevent_connection_opened_get_hid_cid(packet);
+                            led_blinker_connected();
                             printf("HID Host connected.\n");
                             break;
 
@@ -284,6 +284,7 @@ static void packet_handler (uint8_t packet_type, uint16_t channel, uint8_t *pack
                             // The connection was closed.
                             hid_host_cid = 0;
                             hid_host_descriptor_available = false;
+                            led_blinker_awaiting_connection();
                             printf("HID Host disconnected.\n");
                             break;
                         
@@ -307,6 +308,8 @@ int btstack_main(int argc, const char * argv[]){
     (void)argc;
     (void)argv;
 
+    led_blinker_init();
+    led_blinker_awaiting_connection();
     hid_host_setup();
 
     // parse human readable Bluetooth address
